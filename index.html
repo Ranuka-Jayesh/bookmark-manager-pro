@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Bookmark Manager</title>
+  <link rel="icon" type="image/png" href="ukg.png">
+  <link rel="shortcut icon" type="image/png" href="ukg.png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+  <div id="app">
+  <!-- Windows Explorer Style Toolbar -->
+  <header class="toolbar">
+    <div class="toolbar-section">
+      <button id="dashboardBtn" class="toolbar-btn" title="Back to Dashboard">
+        <i class="fas fa-home"></i>
+      </button>
+      <button id="backBtn" class="toolbar-btn" title="Back">
+        <i class="fas fa-arrow-left"></i>
+      </button>
+      <button id="forwardBtn" class="toolbar-btn" title="Forward">
+        <i class="fas fa-arrow-right"></i>
+      </button>
+      <button id="upBtn" class="toolbar-btn" title="Up">
+        <i class="fas fa-arrow-up"></i>
+      </button>
+    </div>
+      
+      <div class="address-bar">
+        <i class="fas fa-bookmark"></i>
+        <span id="currentPath">Bookmarks</span>
+      </div>
+      
+      <div class="toolbar-section">
+        <button id="refreshBtn" class="toolbar-btn" title="Refresh">
+          <i class="fas fa-sync-alt"></i>
+        </button>
+        <button id="gridView" class="toolbar-btn active" title="Grid View">
+          <i class="fas fa-th"></i>
+        </button>
+        <button id="listView" class="toolbar-btn" title="List View">
+          <i class="fas fa-list"></i>
+        </button>
+        <button id="themeToggle" class="toolbar-btn" title="Toggle Theme">
+          <i class="fas fa-moon" id="themeIcon"></i>
+        </button>
+        <button id="infoBtn" class="toolbar-btn" title="System Information">
+          <i class="fas fa-exclamation-circle"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Search and Action Bar -->
+    <div class="action-bar">
+      <div class="search-container">
+        <i class="fas fa-search"></i>
+        <input type="text" id="search" placeholder="Search bookmarks...">
+      </div>
+      <div class="action-buttons">
+        <button id="newFolder" class="action-btn">
+          <i class="fas fa-folder-plus"></i>
+          New Folder
+        </button>
+        <button id="newBookmark" class="action-btn">
+          <i class="fas fa-bookmark"></i>
+          Add Bookmark
+        </button>
+        <button id="validateUrls" class="action-btn">
+          <i class="fas fa-link"></i>
+          Check URLs
+        </button>
+        <div class="export-dropdown">
+          <button id="exportBtn" class="action-btn export-main-btn">
+            <i class="fas fa-download"></i>
+            Export
+            <i class="fas fa-chevron-down export-arrow"></i>
+          </button>
+          <div class="export-menu">
+            <button class="export-option" data-export="json">
+              <i class="fas fa-file-code"></i>
+              JSON
+            </button>
+            <button class="export-option" data-export="html">
+              <i class="fas fa-file-archive"></i>
+              HTML
+            </button>
+          </div>
+        </div>
+        <button id="importBtn" class="action-btn">
+          <i class="fas fa-upload"></i>
+          Import
+        </button>
+      </div>
+    </div>
+
+    <main>
+      <!-- Sidebar -->
+      <aside id="sidebar">
+        <div class="sidebar-header">
+          <h3><i class="fas fa-folder-tree"></i> Folders</h3>
+        </div>
+        <div id="folderTree" class="folder-tree"></div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <section id="content">
+        <div class="content-header">
+          <h3 id="currentFolder">
+            <i class="fas fa-folder"></i>
+            <span id="folderName">Bookmarks</span>
+          </h3>
+        </div>
+        
+        <div id="bookmarkContainer" class="bookmark-container">
+          <div id="bookmarkGrid" class="bookmark-grid"></div>
+          <div id="bookmarkList" class="bookmark-list" style="display: none;"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Context Menu -->
+  <div id="contextMenu" class="context-menu">
+    <div class="context-item" data-action="open">
+      <i class="fas fa-external-link-alt"></i>
+      Open
+    </div>
+    <div class="context-item" data-action="openNewWindow">
+      <i class="fas fa-window-restore"></i>
+      Open in New Window
+    </div>
+    <div class="context-item" data-action="createFolder" id="createFolderOption" style="display: none;">
+      <i class="fas fa-folder-plus"></i>
+      Create Folder
+    </div>
+    <div class="context-separator"></div>
+    <div class="context-item" data-action="edit">
+      <i class="fas fa-edit"></i>
+      Edit
+    </div>
+    <div class="context-item" data-action="rename">
+      <i class="fas fa-tag"></i>
+      Rename
+    </div>
+    <div class="context-item" data-action="duplicate">
+      <i class="fas fa-copy"></i>
+      Duplicate
+    </div>
+    <div class="context-separator"></div>
+    <div class="context-item" data-action="cut">
+      <i class="fas fa-cut"></i>
+      Cut
+    </div>
+    <div class="context-item" data-action="copy">
+      <i class="fas fa-copy"></i>
+      Copy
+    </div>
+    <div class="context-separator"></div>
+    <div class="context-item" data-action="properties">
+      <i class="fas fa-info-circle"></i>
+      Properties
+    </div>
+    <div class="context-separator"></div>
+    <div class="context-item" data-action="paste" id="folderPasteOption" style="display: none;">
+      <i class="fas fa-paste"></i>
+      Paste
+    </div>
+    <div class="context-separator" id="folderPasteSeparator" style="display: none;"></div>
+    <div class="context-item" data-action="delete">
+      <i class="fas fa-trash"></i>
+      Delete
+    </div>
+  </div>
+
+  <!-- Background Context Menu -->
+  <div id="backgroundContextMenu" class="context-menu">
+    <div class="context-item" data-action="newBookmark">
+      <i class="fas fa-bookmark"></i>
+      New Bookmark
+    </div>
+    <div class="context-item" data-action="newFolder">
+      <i class="fas fa-folder-plus"></i>
+      New Folder
+    </div>
+    <div class="context-separator"></div>
+    <div class="context-item" data-action="paste" id="pasteOption" style="display: none;">
+      <i class="fas fa-paste"></i>
+      Paste
+    </div>
+    <div class="context-separator" id="pasteSeparator" style="display: none;"></div>
+    <div class="context-item" data-action="refresh">
+      <i class="fas fa-sync-alt"></i>
+      Refresh
+    </div>
+    <div class="context-item" data-action="viewOptions">
+      <i class="fas fa-th"></i>
+      View Options
+    </div>
+  </div>
+
+  <!-- Modal for Add/Edit Bookmark -->
+  <div id="bookmarkModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modalTitle">Add Bookmark</h3>
+        <button id="closeModal" class="close-btn">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="bookmarkTitle">Title:</label>
+          <input type="text" id="bookmarkTitle" placeholder="Enter bookmark title">
+        </div>
+        <div class="form-group">
+          <label for="bookmarkUrl">URL:</label>
+          <input type="url" id="bookmarkUrl" placeholder="https://example.com">
+        </div>
+        <div class="form-group">
+          <label for="bookmarkFolder">Folder:</label>
+          <select id="bookmarkFolder">
+            <option value="0">Bookmarks Bar</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="cancelBookmark" class="btn btn-secondary">Cancel</button>
+        <button id="saveBookmark" class="btn btn-primary">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal for Add/Edit Folder -->
+  <div id="folderModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="folderModalTitle">New Folder</h3>
+        <button id="closeFolderModal" class="close-btn">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="folderName">Folder Name:</label>
+          <input type="text" id="folderNameInput" placeholder="Enter folder name">
+        </div>
+        <div class="form-group">
+          <label for="parentFolder">Parent Folder:</label>
+          <select id="parentFolder">
+            <option value="0">Bookmarks Bar</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="cancelFolder" class="btn btn-secondary">Cancel</button>
+        <button id="saveFolder" class="btn btn-primary">Create</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal for URL Validation Selection -->
+  <div id="urlValidationSelectionModal" class="modal validation-modal">
+    <div class="modal-content validation-modal-content">
+      <div class="modal-header validation-header">
+        <h3>URL Validation</h3>
+        <button id="closeUrlValidationSelectionModal" class="close-btn">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      
+      <div class="modal-body validation-body">
+        <div class="validation-selection">
+          <div class="selection-cards">
+            <div class="selection-card" data-option="all">
+              <div class="card-header">
+                <div class="card-icon">
+                  <i class="fas fa-globe"></i>
+                </div>
+                <div class="card-title">
+                  <h4>Validate All URLs</h4>
+                  <span class="card-subtitle">Complete scan</span>
+                </div>
+                <div class="card-radio">
+                  <input type="radio" name="validationScope" value="all" checked>
+                  <span class="radio-custom"></span>
+                </div>
+              </div>
+              <div class="card-content">
+                <p>Check all bookmarks across your entire collection for broken links and error pages.</p>
+                <div class="card-stats">
+                  <div class="stat">
+                    <i class="fas fa-bookmark"></i>
+                    <span>All Bookmarks</span>
+                  </div>
+                  <div class="stat">
+                    <i class="fas fa-folder"></i>
+                    <span>All Folders</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="selection-card" data-option="folder">
+              <div class="card-header">
+                <div class="card-icon">
+                  <i class="fas fa-folder-open"></i>
+                </div>
+                <div class="card-title">
+                  <h4>Validate Specific Folder</h4>
+                  <span class="card-subtitle">Targeted scan</span>
+                </div>
+                <div class="card-radio">
+                  <input type="radio" name="validationScope" value="folder">
+                  <span class="radio-custom"></span>
+                </div>
+              </div>
+              <div class="card-content">
+                <p>Check only bookmarks within a selected folder and its subfolders.</p>
+                <div class="folder-selection" style="display: none;">
+                  <div class="folder-selector">
+                    <label for="validationFolderSelect">
+                      <i class="fas fa-search"></i>
+                      Select Folder
+                    </label>
+                    <div class="folder-dropdown">
+                      <select id="validationFolderSelect">
+                        <option value="0">Bookmarks Bar</option>
+                      </select>
+                      <div class="dropdown-arrow">
+                        <i class="fas fa-chevron-down"></i>
+                      </div>
+                    </div>
+                    <div class="folder-preview" id="folderPreview">
+                      <div class="preview-icon">
+                        <i class="fas fa-folder"></i>
+                      </div>
+                      <div class="preview-info">
+                        <span class="preview-name">Bookmarks Bar</span>
+                        <span class="preview-count">0 bookmarks</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="validation-summary">
+            <div class="summary-header">
+              <i class="fas fa-info-circle"></i>
+              <span>Validation Summary</span>
+            </div>
+            <div class="summary-content" id="validationSummary">
+              <div class="summary-item">
+                <span class="summary-label">Scope:</span>
+                <span class="summary-value" id="summaryScope">All URLs</span>
+              </div>
+              <div class="summary-item">
+                <span class="summary-label">Estimated Time:</span>
+                <span class="summary-value" id="summaryTime">Calculating...</span>
+              </div>
+              <div class="summary-item">
+                <span class="summary-label">Bookmarks to Check:</span>
+                <span class="summary-value" id="summaryCount">Calculating...</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="modal-footer validation-footer">
+        <button id="cancelValidationSelection" class="btn btn-secondary">
+          <i class="fas fa-times"></i>
+          <span>Cancel</span>
+        </button>
+        <button id="startValidation" class="btn btn-primary validation-start-btn">
+          <div class="btn-content">
+            <i class="fas fa-play"></i>
+            <span>Start Validation</span>
+          </div>
+          <div class="btn-loading" style="display: none;">
+            <i class="fas fa-spinner fa-spin"></i>
+            <span>Preparing...</span>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal for URL Validation Progress -->
+  <div id="urlValidationModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="urlValidationTitle">URL Validation Progress</h3>
+        <button id="closeUrlValidationModal" class="close-btn" style="display: none;">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="validation-progress">
+          <div class="progress-info">
+            <div id="validationStatus">Starting validation...</div>
+            <div id="validationCount">0 / 0 URLs checked</div>
+            <div id="validationBroken">0 broken URLs found</div>
+          </div>
+          <div class="progress-bar-container">
+            <div id="validationProgressBar" class="progress-bar">
+              <div id="validationProgressFill" class="progress-fill"></div>
+            </div>
+            <div id="validationPercentage">0%</div>
+          </div>
+          <div id="validationCurrentUrl" class="current-url">Preparing...</div>
+        </div>
+        <div class="validation-actions" style="display: none;">
+          <button id="cancelValidation" class="btn btn-secondary">
+            <i class="fas fa-stop"></i> Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal for Broken URLs -->
+  <div id="brokenUrlsModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="brokenUrlsTitle">Broken URLs Found</h3>
+        <button id="closeBrokenUrlsModal" class="close-btn">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="brokenUrlsList" class="broken-urls-list">
+          <!-- Broken URLs will be populated here -->
+        </div>
+        <div class="broken-urls-actions">
+          <button id="selectAllBroken" class="btn btn-secondary">
+            <i class="fas fa-check-square"></i> Select All
+          </button>
+          <button id="deleteSelectedBroken" class="btn btn-danger">
+            <i class="fas fa-trash"></i> Delete Selected
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- System Information Modal -->
+  <div id="infoModal" class="modal">
+    <div class="modal-content info-modal-content">
+      <div class="modal-header">
+        <h3><i class="fas fa-info-circle"></i> System Information</h3>
+        <button id="closeInfoModal" class="close-btn">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      
+      <div class="modal-body info-body">
+        <div class="info-section">
+          <h4><i class="fas fa-desktop"></i> System Details</h4>
+          <div class="info-grid compact">
+            <div class="info-item">
+              <span class="info-label">Browser:</span>
+              <span class="info-value" id="browserInfo">Chrome Extension</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Platform:</span>
+              <span class="info-value" id="platformInfo">Loading...</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Resolution:</span>
+              <span class="info-value" id="screenInfo">Loading...</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Language:</span>
+              <span class="info-value" id="languageInfo">Loading...</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="info-section">
+          <h4><i class="fas fa-code"></i> Developer Information</h4>
+          <div class="developer-info">
+            <div class="dev-logo">
+              <i class="fas fa-rocket"></i>
+            </div>
+            <div class="dev-details">
+              <h5>Ogo Technology</h5>
+              <p>Advanced Bookmark Management Solution</p>
+              <div class="dev-website">
+                <i class="fas fa-globe"></i>
+                <a href="https://www.ogotechnology.net" target="_blank">www.ogotechnology.net</a>
+              </div>
+              <div class="dev-stats">
+                <div class="stat">
+                  <i class="fas fa-calendar"></i>
+                  <span>Version 1.0.0</span>
+                </div>
+                <div class="stat">
+                  <i class="fas fa-calendar-alt"></i>
+                  <span id="buildDate">2024</span>
+                </div>
+                <div class="stat">
+                  <i class="fas fa-cogs"></i>
+                  <span>Chrome Extension</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="info-section">
+          <h4><i class="fas fa-chart-bar"></i> Application Stats</h4>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <i class="fas fa-bookmark"></i>
+              <span class="stat-number" id="totalBookmarks">0</span>
+              <span class="stat-label">Total Bookmarks</span>
+            </div>
+            <div class="stat-card">
+              <i class="fas fa-folder"></i>
+              <span class="stat-number" id="totalFolders">0</span>
+              <span class="stat-label">Total Folders</span>
+            </div>
+            <div class="stat-card">
+              <i class="fas fa-link"></i>
+              <span class="stat-number" id="brokenLinks">0</span>
+              <span class="stat-label">Broken Links</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="modal-footer">
+        <button id="closeInfoModalBtn" class="btn btn-primary">
+          <i class="fas fa-check"></i> Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Properties Modal -->
+  <div id="propertiesModal" class="modal">
+    <div class="modal-content properties-modal-content">
+      <div class="modal-header">
+        <h3 id="propertiesTitle">Properties</h3>
+        <button id="closePropertiesModal" class="close-btn">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      
+      <div class="modal-body properties-body">
+        <div class="properties-tabs">
+          <div class="tab-buttons">
+            <button class="tab-btn active" data-tab="general">General</button>
+            <button class="tab-btn" data-tab="details">Details</button>
+          </div>
+          
+          <div class="tab-content">
+            <div id="generalTab" class="tab-panel active">
+              <div class="property-group">
+                <label class="property-label">Name:</label>
+                <input type="text" id="propertiesName" class="property-input">
+              </div>
+              <div class="property-group" id="urlGroup" style="display: none;">
+                <label class="property-label">URL:</label>
+                <input type="url" id="propertiesUrl" class="property-input">
+              </div>
+              <div class="property-group">
+                <label class="property-label">Location:</label>
+                <input type="text" id="propertiesLocation" class="property-input" readonly>
+              </div>
+            </div>
+            
+            <div id="detailsTab" class="tab-panel">
+              <div class="property-group">
+                <label class="property-label">ID:</label>
+                <input type="text" id="propertiesId" class="property-input" readonly>
+              </div>
+              <div class="property-group">
+                <label class="property-label">Parent ID:</label>
+                <input type="text" id="propertiesParentId" class="property-input" readonly>
+              </div>
+              <div class="property-group">
+                <label class="property-label">Date Added:</label>
+                <input type="text" id="propertiesDateAdded" class="property-input" readonly>
+              </div>
+              <div class="property-group" id="dateModifiedGroup" style="display: none;">
+                <label class="property-label">Date Modified:</label>
+                <input type="text" id="propertiesDateModified" class="property-input" readonly>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="modal-footer">
+        <button id="applyProperties" class="btn btn-primary">
+          <i class="fas fa-check"></i> Apply
+        </button>
+        <button id="cancelProperties" class="btn btn-secondary">
+          <i class="fas fa-times"></i> Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden file input for import -->
+  <input type="file" id="importFileInput" accept=".json" style="display: none;">
+  
+  <script src="index.js"></script>
+</body>
+</html>

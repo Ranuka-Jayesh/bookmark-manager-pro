@@ -1,0 +1,45 @@
+{
+  "name": "bookmark-manager-pro",
+  "version": "1.0.0",
+  "description": "Advanced bookmark manager with folder organization, URL validation, and Windows-style interface",
+  "main": "index.html",
+  "scripts": {
+    "build": "echo 'Building Chrome Extension...' && powershell Compress-Archive -Path '*.html','*.js','*.css','*.json','*.png' -DestinationPath 'bookmark-manager-pro.zip' -Force",
+    "package": "package_extension.bat",
+    "validate": "node -e \"const fs = require('fs'); const manifest = JSON.parse(fs.readFileSync('manifest.json', 'utf8')); console.log('✅ Manifest valid:', manifest.name, 'v' + manifest.version);\"",
+    "test": "echo 'Testing extension...' && echo 'Load unpacked in Chrome developer mode to test'",
+    "release": "npm run build && npm run validate"
+  },
+  "keywords": [
+    "chrome-extension",
+    "bookmark-manager",
+    "productivity",
+    "organization",
+    "url-validation",
+    "windows-style"
+  ],
+  "author": "Your Name <your-email@example.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/bookmark-manager-pro.git"
+  },
+  "bugs": {
+    "url": "https://github.com/yourusername/bookmark-manager-pro/issues"
+  },
+  "homepage": "https://github.com/yourusername/bookmark-manager-pro#readme",
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "devDependencies": {
+    "chrome-extension-cli": "^1.0.0"
+  },
+  "files": [
+    "*.html",
+    "*.js",
+    "*.css",
+    "*.json",
+    "*.png",
+    "*.md"
+  ]
+}

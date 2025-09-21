@@ -1,0 +1,27 @@
+{
+  "name": "Bookmark Manager Pro",
+  "description": "Advanced bookmark manager with folder organization, URL validation, and Windows-style interface",
+  "version": "1.0.0",
+  "manifest_version": 3,
+  "permissions": ["bookmarks", "storage", "tabs"],
+  "host_permissions": ["<all_urls>"],
+  "icons": {
+    "16": "ukg.png",
+    "32": "ukg.png",
+    "48": "ukg.png",
+    "128": "ukg.png"
+  },
+  "action": {
+    "default_title": "Bookmark Manager Pro",
+    "default_popup": "index.html",
+    "default_icon": {
+      "16": "ukg.png",
+      "32": "ukg.png",
+      "48": "ukg.png",
+      "128": "ukg.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
+}

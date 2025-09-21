@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Extension Dashboard</title>
+  <link rel="icon" type="image/png" href="ukg.png">
+  <link rel="shortcut icon" type="image/png" href="ukg.png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+  <div id="dashboard">
+    <!-- Dashboard Header -->
+    <header class="dashboard-header">
+      <div class="header-content">
+        <div class="header-left">
+          <h1><i class="fas fa-tools"></i> My Browser</h1>
+          <p>Choose a tool to get started</p>
+        </div>
+        <div class="header-right">
+          <button class="header-btn" id="themeToggle">
+            <i class="fas fa-moon" id="themeIcon"></i>
+          </button>
+          <button class="header-btn" id="settingsBtn">
+            <i class="fas fa-cog"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Dashboard Content -->
+    <main class="dashboard-content">
+      <!-- Tools Section -->
+      <section class="tools-section">
+        <div class="tools-container">
+          <!-- Password Manager -->
+          <div class="tool-card" id="passwordManagerCard">
+            <div class="tool-header">
+              <div class="tool-icon">
+                <i class="fas fa-lock"></i>
+              </div>
+              <div class="tool-info">
+                <h3>Password Manager</h3>
+                <span class="status-badge coming-soon">Coming Soon</span>
+              </div>
+            </div>
+            <div class="tool-content">
+              <p>Secure password storage and management</p>
+              <div class="tool-features">
+                <span class="feature-tag">Secure</span>
+                <span class="feature-tag">Encrypted</span>
+              </div>
+            </div>
+            <div class="tool-actions">
+              <button class="tool-btn disabled">
+                <i class="fas fa-eye"></i>
+                Preview
+              </button>
+            </div>
+          </div>
+
+          <!-- Bookmark Manager -->
+          <div class="tool-card active" id="bookmarkManagerCard">
+            <div class="tool-header">
+              <div class="tool-icon">
+                <i class="fas fa-bookmark"></i>
+              </div>
+              <div class="tool-info">
+                <h3>Bookmark Manager</h3>
+                <span class="status-badge available">Available</span>
+              </div>
+            </div>
+            <div class="tool-content">
+              <p>Organize and manage your bookmarks</p>
+              <div class="tool-features">
+                <span class="feature-tag">Organize</span>
+                <span class="feature-tag">Search</span>
+                <span class="feature-tag">Export</span>
+              </div>
+            </div>
+            <div class="tool-actions">
+              <button class="tool-btn primary" id="openBookmarkManager">
+                <i class="fas fa-rocket"></i>
+                Launch
+              </button>
+            </div>
+          </div>
+
+          <!-- Task Manager -->
+          <div class="tool-card" id="taskManagerCard">
+            <div class="tool-header">
+              <div class="tool-icon">
+                <i class="fas fa-tasks"></i>
+              </div>
+              <div class="tool-info">
+                <h3>Task Manager</h3>
+                <span class="status-badge coming-soon">Coming Soon</span>
+              </div>
+            </div>
+            <div class="tool-content">
+              <p>Manage your daily tasks and productivity</p>
+              <div class="tool-features">
+                <span class="feature-tag">Productivity</span>
+                <span class="feature-tag">Organize</span>
+              </div>
+            </div>
+            <div class="tool-actions">
+              <button class="tool-btn disabled">
+                <i class="fas fa-eye"></i>
+                Preview
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="dashboard.js"></script>
+</body>
+</html>

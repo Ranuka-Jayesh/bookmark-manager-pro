@@ -1,0 +1,83 @@
+name: Build Chrome Extension
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  release:
+    types: [ published ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+      
+    - name: Setup Node.js
+      uses: actions/setup-node@v3
+      with:
+        node-version: '18'
+        
+    - name: Install dependencies
+      run: |
+        npm install -g chrome-extension-cli
+        
+    - name: Validate manifest
+      run: |
+        echo "Validating manifest.json..."
+        node -e "
+        const fs = require('fs');
+        const manifest = JSON.parse(fs.readFileSync('manifest.json', 'utf8'));
+        console.log('✅ Manifest is valid JSON');
+        console.log('📦 Extension name:', manifest.name);
+        console.log('📋 Version:', manifest.version);
+        console.log('🔧 Manifest version:', manifest.manifest_version);
+        "
+        
+    - name: Create ZIP package
+      run: |
+        echo "Creating ZIP package..."
+        zip -r bookmark-manager-pro.zip *.html *.js *.css *.json *.png *.md
+        echo "✅ ZIP package created: bookmark-manager-pro.zip"
+        
+    - name: Create CRX package
+      run: |
+        echo "Creating CRX package..."
+        chrome-extension-cli pack --input=. --output=bookmark-manager-pro.crx
+        echo "✅ CRX package created: bookmark-manager-pro.crx"
+        
+    - name: Upload artifacts
+      uses: actions/upload-artifact@v3
+      with:
+        name: chrome-extension-packages
+        path: |
+          bookmark-manager-pro.zip
+          bookmark-manager-pro.crx
+          
+    - name: Create Release
+      if: github.event_name == 'release'
+      uses: softprops/action-gh-release@v1
+      with:
+        files: |
+          bookmark-manager-pro.zip
+          bookmark-manager-pro.crx
+        body: |
+          ## 📦 Bookmark Manager Pro v${{ github.event.release.tag_name }}
+          
+          ### 🚀 Installation
+          1. Download `bookmark-manager-pro.crx`
+          2. Open Chrome and go to `chrome://extensions/`
+          3. Enable Developer mode
+          4. Drag and drop the .crx file
+          5. Click "Add extension"
+          
+          ### 📋 Changes
+          ${{ github.event.release.body }}
+          
+          ### 🔧 Development
+          Download `bookmark-manager-pro.zip` for development and testing.
+        draft: false
+        prerelease: false
